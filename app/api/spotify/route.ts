@@ -103,6 +103,23 @@ async function getAccessToken(): Promise<string> {
  * Returns null on 204 (nothing playing) and on 403/404, which Spotify uses for
  * "no active device" — both are normal states, not failures.
  */
+/**
+ * Like api(), but a failure costs only that block of the section.
+ *
+ * Spotify's endpoints fail independently — in production recently-played has
+ * answered "503 Turnstile Unavailable" while every other call succeeded. Treating
+ * any single failure as fatal hid the whole section, so each call is isolated:
+ * it logs, returns null, and the rest of the panel still renders.
+ */
+async function optional<T>(path: string, token: string, revalidate: number): Promise<T | null> {
+  try {
+    return await api<T>(path, token, revalidate);
+  } catch (error) {
+    console.error(`[spotify] ${error instanceof Error ? error.message : path} — continuing without it`);
+    return null;
+  }
+}
+
 async function api<T>(path: string, token: string, revalidate: number): Promise<T | null> {
   const response = await fetch(`${API}${path}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -256,11 +273,11 @@ export async function GET() {
     };
 
     const [me, nowRaw, recentRaw, artistsRaw, tracksRaw] = await Promise.all([
-      api<Me>("/me", token, REVALIDATE_TOP),
-      api<NowPlaying>("/me/player/currently-playing", token, REVALIDATE_NOW_PLAYING),
-      api<Recent>("/me/player/recently-played?limit=10", token, REVALIDATE_RECENT),
-      api<TopArtists>(`/me/top/artists?limit=${ARTIST_SAMPLE}&time_range=${TOP_TIME_RANGE}`, token, REVALIDATE_TOP),
-      api<TopTracks>(`/me/top/tracks?limit=${TRACK_SAMPLE}&time_range=${TOP_TIME_RANGE}`, token, REVALIDATE_TOP),
+      optional<Me>("/me", token, REVALIDATE_TOP),
+      optional<NowPlaying>("/me/player/currently-playing", token, REVALIDATE_NOW_PLAYING),
+      optional<Recent>("/me/player/recently-played?limit=10", token, REVALIDATE_RECENT),
+      optional<TopArtists>(`/me/top/artists?limit=${ARTIST_SAMPLE}&time_range=${TOP_TIME_RANGE}`, token, REVALIDATE_TOP),
+      optional<TopTracks>(`/me/top/tracks?limit=${TRACK_SAMPLE}&time_range=${TOP_TIME_RANGE}`, token, REVALIDATE_TOP),
     ]);
 
     const nowPlaying = nowRaw?.item
@@ -289,6 +306,10 @@ export async function GET() {
     const { decades, yearRange } = aggregateDecades(allTracks.map((t) => t.releaseYear));
 
     const artColour = nowPlaying?.albumArt ? await colourFromArt(nowPlaying.albumArt) : null;
+
+    if (!me && !nowPlaying && recent.length === 0 && allArtists.length === 0 && allTracks.length === 0) {
+      throw new Error("every Spotify endpoint failed or returned nothing");
+    }
 
     const feed: SpotifyFeed = {
       profile: me

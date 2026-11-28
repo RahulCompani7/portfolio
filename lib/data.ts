@@ -163,10 +163,9 @@ const menuItems = [
   { label: "Work", href: "#projects", num: "03" },
   { label: "Skills", href: "#skills", num: "04" },
   { label: "Education", href: "#education", num: "05" },
-  { label: "Photos", href: "#photography", num: "06" },
-  { label: "Music", href: "#music", num: "07" },
-  { label: "Ask me", href: "#terminal", num: "08" },
-  { label: "Contact", href: "#contact", num: "09" },
+  { label: "Off the clock", href: "#offclock", num: "06" },
+  { label: "Ask me", href: "#terminal", num: "07" },
+  { label: "Contact", href: "#contact", num: "08" },
 ];
 
 export const contactInfo = {
@@ -244,7 +243,7 @@ const terminalCommands = {
     "I shoot when I travel, and the gallery on this page pulls straight from",
     `Instagram${snapshotHandle ? ` (@${snapshotHandle})` : ""} — newest frames first, no manual updating.`,
     "",
-    "Scroll to 06 — Through the lens to see them full size.",
+    "Scroll to 06 — Off the clock and open the gallery.",
   ].join("\n"),
 
   awards: awards.map((a) => `• ${a}`).join("\n"),

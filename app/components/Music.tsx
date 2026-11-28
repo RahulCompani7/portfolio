@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import BrandLogo from "./BrandLogo";
 import {
   formatDuration,
@@ -11,16 +10,6 @@ import {
 
 /** Spotify brand green. Used as this section's accent, per their guidelines. */
 const SPOTIFY_GREEN = "#1ED760";
-
-const eyebrowStyle: React.CSSProperties = {
-  fontFamily: "'JetBrains Mono', monospace",
-  fontSize: "11.5px",
-  fontWeight: 600,
-  letterSpacing: "0.16em",
-  color: "var(--acc)",
-  textTransform: "uppercase",
-  marginBottom: "16px",
-};
 
 /** Three bars that animate only while something is actually playing. */
 function Equaliser({ playing }: { playing: boolean }) {
@@ -54,75 +43,13 @@ function TrackRow({ track, index }: { track: SpotifyTrack; index?: number }) {
   );
 }
 
-export default function Music() {
-  const [feed, setFeed] = useState<SpotifyFeed | null>(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const load = () =>
-      fetch("/api/spotify", { signal: controller.signal })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then((data: SpotifyFeed) => setFeed(data))
-        .catch((error: unknown) => {
-          if (error instanceof DOMException && error.name === "AbortError") return;
-          setFailed(true);
-        });
-
-    load();
-
-    // Now playing goes stale fast; poll while the tab is visible.
-    const interval = setInterval(() => {
-      if (document.visibilityState === "visible") load();
-    }, 45_000);
-
-    return () => {
-      controller.abort();
-      clearInterval(interval);
-    };
-  }, []);
-
-  const loading = !feed && !failed;
-  const live = feed?.source === "live";
-  const hasContent =
-    live && Boolean(feed?.nowPlaying || feed?.recent.length || feed?.topArtists.length || feed?.topTracks.length);
-
-  // Credentials missing or token expired: stay out of the page in production.
-  if (!loading && !hasContent) {
-    if (process.env.NODE_ENV !== "development") return null;
-
-    return (
-      <section id="music" style={{ maxWidth: "1220px", margin: "0 auto", padding: "20px 24px 130px", position: "relative", zIndex: 1 }}>
-        <div className="rv" style={{ marginBottom: "32px" }}>
-          <div style={eyebrowStyle}>07 — On repeat</div>
-          <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: "-0.035em", margin: 0, color: "var(--head)" }}>
-            Music
-          </h2>
-        </div>
-        <div style={{ border: "1px dashed var(--line2)", borderRadius: "22px", padding: "46px", textAlign: "center", background: "var(--soft)" }}>
-          <p style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12.5px", color: "var(--muted)", margin: "0 0 10px", letterSpacing: "0.04em" }}>
-            dev-only placeholder
-          </p>
-          <p style={{ fontSize: "15px", color: "var(--muted)", margin: 0, lineHeight: 1.7 }}>
-            Spotify isn&apos;t connected. Run{" "}
-            <code style={{ fontFamily: "'JetBrains Mono', monospace", color: "var(--acc)" }}>npm run spotify:auth</code>.
-            {feed?.reason ? (
-              <>
-                <br />
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "12px", color: "var(--dim)" }}>{feed.reason}</span>
-              </>
-            ) : null}
-            <br />
-            This block never renders in production.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  const now = feed?.nowPlaying ?? null;
-  const headline = now ?? feed?.recent[0] ?? null;
+/**
+ * The full music profile — what the Music card in Off the clock opens into.
+ * The parent fetches and polls the feed, and only renders this when it's live.
+ */
+export default function Music({ feed }: { feed: SpotifyFeed }) {
+  const now = feed.nowPlaying ?? null;
+  const headline = now ?? feed.recent[0] ?? null;
   const isPlaying = Boolean(now?.isPlaying);
 
   // The album-art colour rides in as a CSS variable so styling stays in CSS.
@@ -130,35 +57,20 @@ export default function Music() {
   // Spotify green is the resting accent for this section; the album-art colour
   // overrides it whenever something is actually playing.
   const brandVars = { "--brand": SPOTIFY_GREEN } as React.CSSProperties;
-  const artVars = feed?.artColour
+  const artVars = feed.artColour
     ? ({ ...brandVars, "--art": feed.artColour.safe, "--artRaw": feed.artColour.raw } as React.CSSProperties)
     : brandVars;
 
-  const peakGenre = feed?.genres?.[0]?.count ?? 1;
-  const peakDecade = feed?.decades?.length
+  const peakGenre = feed.genres?.[0]?.count ?? 1;
+  const peakDecade = feed.decades?.length
     ? Math.max(...feed.decades.map((d) => d.count))
     : 1;
 
   return (
-    <section
-      id="music"
-      style={{ maxWidth: "1220px", margin: "0 auto", padding: "20px 24px 130px", position: "relative", zIndex: 1, ...artVars }}
-    >
-      <div className="rv" style={{ marginBottom: "30px" }}>
-        <div style={eyebrowStyle}>07 — On repeat</div>
-        <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: "-0.035em", margin: "0 0 18px", color: "var(--head)" }}>
-          What I&apos;m listening to
-        </h2>
-        <p style={{ fontSize: "16px", lineHeight: 1.75, color: "var(--muted)", margin: 0, maxWidth: "540px" }}>
-          Pulled live from Spotify. Mostly whatever got me through the last deploy.
-        </p>
-      </div>
-
+    <div style={artVars}>
       {/* Now playing — falls back to the last track when nothing is on. */}
-      <div className={`rv mu-now${feed?.artColour ? " mu-now-tinted" : ""}`}>
-        {loading ? (
-          <div className="mu-now-skeleton" aria-hidden="true" />
-        ) : headline ? (
+      <div className={`mu-now${feed.artColour ? " mu-now-tinted" : ""}`}>
+        {headline ? (
           <>
             {headline.albumArt ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -172,7 +84,7 @@ export default function Music() {
                 <Equaliser playing={isPlaying} />
                 {isPlaying ? "Playing now" : "Last played"}
                 <span className="mu-source">
-                  <BrandLogo src="/spotify.svg" size={13} alt="" />
+                  <BrandLogo src="https://cdn.simpleicons.org/spotify" size={13} alt="" />
                   on Spotify
                 </span>
               </div>
@@ -199,8 +111,8 @@ export default function Music() {
       </div>
 
       {/* Genre fingerprint — aggregated across the top-artist sample. */}
-      {!!feed?.genres.length && (
-        <div className="rv" style={{ marginTop: "44px" }}>
+      {!!feed.genres.length && (
+        <div style={{ marginTop: "44px" }}>
           <h3 className="mu-subhead">This month sounds like</h3>
           <div className="mu-genres">
             {feed.genres.map((genre) => (
@@ -219,8 +131,8 @@ export default function Music() {
       )}
 
       {/* Decade spread */}
-      {feed?.decades && feed.decades.length > 1 && feed.yearRange && (
-        <div className="rv" style={{ marginTop: "44px" }}>
+      {feed.decades && feed.decades.length > 1 && feed.yearRange && (
+        <div style={{ marginTop: "44px" }}>
           <h3 className="mu-subhead">
             Released {feed.yearRange.min}–{feed.yearRange.max}
           </h3>
@@ -242,8 +154,8 @@ export default function Music() {
       )}
 
       {/* Top artists */}
-      {!!feed?.topArtists.length && (
-        <div className="rv" style={{ marginTop: "44px" }}>
+      {!!feed.topArtists.length && (
+        <div style={{ marginTop: "44px" }}>
           <h3 className="mu-subhead">Top artists · last month</h3>
           <div className="mu-artists">
             {feed.topArtists.map((artist) => (
@@ -263,8 +175,8 @@ export default function Music() {
       )}
 
       {/* Two columns: top tracks and recent */}
-      <div className="rv mu-columns">
-        {!!feed?.topTracks.length && (
+      <div className="mu-columns">
+        {!!feed.topTracks.length && (
           <div>
             <h3 className="mu-subhead">Top tracks · last month</h3>
             <div className="mu-list">
@@ -275,7 +187,7 @@ export default function Music() {
           </div>
         )}
 
-        {!!feed?.recent.length && (
+        {!!feed.recent.length && (
           <div>
             <h3 className="mu-subhead">Recently played</h3>
             <div className="mu-list">
@@ -287,14 +199,14 @@ export default function Music() {
         )}
       </div>
 
-      {feed?.profile?.url && (
-        <div className="rv" style={{ marginTop: "34px", display: "flex", justifyContent: "center" }}>
+      {feed.profile?.url && (
+        <div style={{ marginTop: "34px", display: "flex", justifyContent: "center" }}>
           <a href={feed.profile.url} target="_blank" rel="noreferrer" className="btn mu-spotify-link">
-            <BrandLogo src="/spotify.svg" size={18} alt="Spotify" />
+            <BrandLogo src="https://cdn.simpleicons.org/spotify" size={18} alt="Spotify" />
             {feed.profile.name ? `${feed.profile.name} on Spotify` : "Open in Spotify"} →
           </a>
         </div>
       )}
-    </section>
+    </div>
   );
 }

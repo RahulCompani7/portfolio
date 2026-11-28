@@ -1660,3 +1660,426 @@ textarea:focus {
   max-width: 100%;
   overflow-x: clip;
 }
+
+/* ---------------------------------------------------------------------------
+   Off the clock — photography and music as a two-card bento.
+   Collapsed cards are teasers; the open card spans the row and the other
+   folds into a slim strip. Framer Motion animates the reflow.
+   --------------------------------------------------------------------------- */
+
+.otc-section {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 20px 24px 130px;
+  position: relative;
+  z-index: 1;
+}
+
+.otc-eyebrow {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--acc);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.otc-h2 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(30px, 4.2vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin: 0 0 18px;
+  color: var(--head);
+}
+
+.otc-lede {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--muted);
+  margin: 0;
+  max-width: 540px;
+}
+
+.otc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.otc-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  /* The fixed nav shouldn't cover the top of a card scrolled into view. */
+  scroll-margin-top: 92px;
+  transition: border-color 0.3s;
+}
+
+.otc-card--compact:hover {
+  border-color: color-mix(in oklab, var(--acc) 45%, transparent);
+}
+
+.otc-card--open,
+.otc-card--mini,
+.otc-grid--single .otc-card {
+  grid-column: 1 / -1;
+}
+
+.otc-card--open {
+  padding: 26px;
+}
+
+.otc-skel {
+  min-height: 400px;
+  background: linear-gradient(100deg, var(--panel2) 30%, var(--soft) 50%, var(--panel2) 70%);
+  background-size: 300% 100%;
+  animation: photoShimmer 1.6s ease-in-out infinite;
+}
+
+/* The whole collapsed card is one button. */
+.otc-hit {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.otc-hit:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -4px;
+  border-radius: 24px;
+}
+
+.otc-compact {
+  display: grid;
+  grid-template-rows: 270px auto;
+}
+
+.otc-visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.otc-visual--photos {
+  background:
+    radial-gradient(90% 90% at 50% 60%, color-mix(in oklab, #e1306c 14%, transparent), transparent 70%),
+    var(--panel2);
+}
+
+.otc-visual--music {
+  background:
+    radial-gradient(90% 100% at 35% 50%, color-mix(in oklab, #1ed760 18%, transparent), transparent 72%),
+    var(--panel2);
+}
+
+.otc-body {
+  display: grid;
+  gap: 6px;
+  padding: 22px 24px 24px;
+  min-width: 0;
+}
+
+.otc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--acc);
+}
+
+.otc-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--head);
+}
+
+.otc-sub {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.otc-clip {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.otc-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.otc-genres span {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--text);
+  text-transform: lowercase;
+}
+
+.otc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--head);
+}
+
+.otc-cta > span {
+  display: inline-block;
+  color: var(--acc);
+}
+
+/* --- fanned prints --- */
+
+.otc-stack {
+  position: relative;
+  width: 150px;
+  aspect-ratio: 4 / 5;
+}
+
+.otc-print {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 7px 7px 24px;
+  background: #f8f6f0;
+  border-radius: 3px;
+  box-shadow: 0 18px 36px -16px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(0, 0, 0, 0.05);
+  transform-origin: 50% 110%;
+}
+
+.otc-print img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #d9d5c9;
+}
+
+/* --- record and sleeve --- */
+
+.otc-record {
+  position: relative;
+  width: 172px;
+  height: 172px;
+  /* Leaves room for the disc to slide out to the right. */
+  margin-right: 90px;
+}
+
+.otc-sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1a1a1a;
+  box-shadow: 0 22px 40px -18px rgba(0, 0, 0, 0.6);
+}
+
+.otc-sleeve img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.otc-disc-wrap {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  width: 92%;
+  height: 92%;
+  z-index: 1;
+}
+
+.otc-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, transparent 0 18%, rgba(255, 255, 255, 0.05) 18.5% 19%, transparent 19.5%),
+    repeating-radial-gradient(circle, #121212 0 1.5px, #1d1d1d 1.5px 3px);
+  box-shadow: 0 16px 30px -14px rgba(0, 0, 0, 0.7), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.otc-disc-label {
+  position: relative;
+  width: 36%;
+  height: 36%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #1ed760;
+}
+
+.otc-disc-label img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Spindle hole. */
+.otc-disc-label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12%;
+  height: 12%;
+  border-radius: 50%;
+  background: var(--panel2);
+  transform: translate(-50%, -50%);
+}
+
+/* --- folded strip --- */
+
+.otc-mini {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+}
+
+.otc-mini-thumbs {
+  display: flex;
+  flex: none;
+}
+
+.otc-mini-thumbs img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 2px solid var(--panel);
+  margin-left: -10px;
+}
+
+.otc-mini-thumbs img:first-child {
+  margin-left: 0;
+}
+
+.otc-mini-thumbs .otc-mini-round {
+  border-radius: 50%;
+}
+
+.otc-mini-text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.otc-mini-text strong {
+  font-size: 14.5px;
+  color: var(--head);
+}
+
+.otc-mini-text span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.otc-mini-open {
+  flex: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--acc);
+}
+
+/* --- opened card --- */
+
+.otc-openbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.otc-close {
+  padding: 9px 16px;
+  border: 1px solid var(--line2);
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s;
+}
+
+.otc-close:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+
+.otc-dev {
+  padding: 30px;
+  border: 1px dashed var(--line2);
+  border-radius: 20px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .otc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .otc-compact {
+    grid-template-rows: 220px auto;
+  }
+
+  .otc-card--open {
+    padding: 16px;
+  }
+
+  .otc-record {
+    width: 140px;
+    height: 140px;
+    margin-right: 70px;
+  }
+
+  .otc-stack {
+    width: 124px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .otc-skel {
+    animation: none;
+  }
+}

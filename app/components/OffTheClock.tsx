@@ -254,7 +254,11 @@ export default function OffTheClock() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
+      if (e.key !== "Escape") return;
+      // While a photo is open full-screen, Esc belongs to the lightbox: it
+      // should close the photo, not also fold the gallery underneath it.
+      if (document.querySelector(".lb-backdrop")) return;
+      setOpen(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

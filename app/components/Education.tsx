@@ -1,22 +1,18 @@
 "use client";
 
 import { portfolioData } from "@/lib/data";
+import { motion } from "framer-motion";
 import LogoTile from "./LogoTile";
+import { Item, SectionHead, Stagger, pop, slideIn } from "./motion";
 
 export default function Education() {
   return (
     <section id="education" style={{ maxWidth: "1220px", margin: "0 auto", padding: "20px 24px 130px", position: "relative", zIndex: 1 }}>
-      <div className="rv" style={{ marginBottom: "50px" }}>
-        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.16em", color: "var(--acc)", textTransform: "uppercase", marginBottom: "16px" }}>
-          05 — Background
-        </div>
-        <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: "-0.035em", margin: 0, color: "var(--head)" }}>
-          Education & recognition
-        </h2>
-      </div>
-      <div className="edu-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px", marginBottom: "60px" }}>
+      <SectionHead eyebrow="05 — Background" title="Education & recognition" style={{ marginBottom: "50px" }} />
+      <Stagger gap={0.1} className="edu-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "18px", marginBottom: "60px" }}>
         {portfolioData.education.map((ed, i) => (
-          <div key={i} className="rvc card" data-tilt="1" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "26px" }}>
+          <Item key={i} tilt={6}>
+          <div className="card" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "26px" }}>
             <div style={{ marginBottom: "18px" }}>
               <LogoTile src={ed.logoImg} alt={ed.school} bg={"var(--soft)"} size={54} />
             </div>
@@ -33,35 +29,40 @@ export default function Education() {
               {ed.detail}
             </div>
           </div>
+          </Item>
         ))}
-      </div>
+      </Stagger>
 
-      <div className="rv two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px" }}>
+      <Stagger gap={0.12} className="two" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "18px" }}>
+        <Item>
         <div className="card" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "28px" }}>
           <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "17px", fontWeight: 800, color: "var(--head)", marginBottom: "18px" }}>
             Awards
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             {portfolioData.awards.map((a, i) => (
-              <div key={i} style={{ fontSize: "14px", color: "var(--muted)", lineHeight: 1.55, paddingLeft: "15px", borderLeft: "1.5px solid var(--acc)" }}>
+              <motion.div key={i} variants={slideIn} style={{ fontSize: "14px", color: "var(--muted)", lineHeight: 1.55, paddingLeft: "15px", borderLeft: "1.5px solid var(--acc)" }}>
                 {a}
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
+        </Item>
+        <Item>
         <div className="card" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "28px" }}>
           <div style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "17px", fontWeight: 800, color: "var(--head)", marginBottom: "18px" }}>
             Certifications
           </div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "9px" }}>
             {portfolioData.certs.map((c, i) => (
-              <span key={i} className="chip" style={{ fontSize: "13px", padding: "8px 14px", borderRadius: "9px", border: "1px solid var(--line)", color: "var(--text)", background: "var(--soft)" }}>
+              <motion.span key={i} variants={pop} className="chip" style={{ fontSize: "13px", padding: "8px 14px", borderRadius: "9px", border: "1px solid var(--line)", color: "var(--text)", background: "var(--soft)" }}>
                 {c}
-              </span>
+              </motion.span>
             ))}
           </div>
         </div>
-      </div>
+        </Item>
+      </Stagger>
     </section>
   );
 }

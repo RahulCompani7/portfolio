@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { portfolioData, contactInfo } from "@/lib/data";
+import { EASE, SectionHead, Stagger, pop } from "./motion";
 
 export default function Terminal({ onToggleTheme }: { onToggleTheme?: () => void }) {
   const [cmd, setCmd] = useState("");
@@ -70,20 +72,20 @@ export default function Terminal({ onToggleTheme }: { onToggleTheme?: () => void
 
   return (
     <section id="terminal" style={{ maxWidth: "940px", margin: "0 auto", padding: "20px 24px 130px", position: "relative", zIndex: 1 }}>
-      <div className="rv" style={{ marginBottom: "34px" }}>
-        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.16em", color: "var(--acc)", textTransform: "uppercase", marginBottom: "16px" }}>
-          07 — Interview me
-        </div>
-        <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: "-0.035em", margin: "0 0 12px", color: "var(--head)" }}>
-          Skip the scroll. Just ask.
-        </h2>
+      <SectionHead eyebrow="07 — Interview me" title="Skip the scroll. Just ask." style={{ marginBottom: "34px" }} titleStyle={{ margin: "0 0 12px" }}>
         <p style={{ fontSize: "15px", color: "var(--muted)", margin: 0, maxWidth: "600px" }}>
           A live shell into my CV — type a command or tap one below.{" "}
           <span style={{ fontFamily: "'JetBrains Mono', monospace", color: "var(--acc)" }}>help</span> lists everything.
         </p>
-      </div>
+      </SectionHead>
 
-      <div className="rv" style={{ background: "var(--panel2)", border: "1px solid var(--line2)", borderRadius: "18px", overflow: "hidden", boxShadow: "var(--shadow)" }}>
+      <motion.div
+        initial={{ opacity: 0, y: 46, scale: 0.96 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ type: "spring", stiffness: 150, damping: 22 }}
+        style={{ background: "var(--panel2)", border: "1px solid var(--line2)", borderRadius: "18px", overflow: "hidden", boxShadow: "var(--shadow)" }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: "9px", padding: "13px 16px", borderBottom: "1px solid var(--line)", background: "var(--panel)" }}>
           <span style={{ width: "11px", height: "11px", borderRadius: "50%", background: "#ff5f57" }} />
           <span style={{ width: "11px", height: "11px", borderRadius: "50%", background: "#febc2e" }} />
@@ -99,9 +101,15 @@ export default function Terminal({ onToggleTheme }: { onToggleTheme?: () => void
           style={{ height: "340px", overflowY: "auto", padding: "20px", fontFamily: "'JetBrains Mono', monospace", fontSize: "13px", lineHeight: 1.75 }}
         >
           {lines.map((l, i) => (
-            <div key={i} style={{ color: l.color, whiteSpace: "pre-wrap", marginBottom: "2px" }}>
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, ease: EASE }}
+              style={{ color: l.color, whiteSpace: "pre-wrap", marginBottom: "2px" }}
+            >
               {l.text}
-            </div>
+            </motion.div>
           ))}
           <form onSubmit={runCommand} style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "6px" }}>
             <span style={{ color: "var(--acc)", flex: "none" }}>rahul@portfolio ~ %</span>
@@ -144,10 +152,12 @@ export default function Terminal({ onToggleTheme }: { onToggleTheme?: () => void
             />
           </form>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", padding: "16px", borderTop: "1px solid var(--line)", background: "var(--panel)" }}>
+        <Stagger gap={0.04} delay={0.3} style={{ display: "flex", flexWrap: "wrap", gap: "8px", padding: "16px", borderTop: "1px solid var(--line)", background: "var(--panel)" }}>
           {suggestions.map((sg, i) => (
-            <button
+            <motion.button
               key={i}
+              variants={pop}
+              whileTap={{ scale: 0.9 }}
               onClick={() => {
                 execute(sg);
                 inputRef.current?.focus();
@@ -165,10 +175,10 @@ export default function Terminal({ onToggleTheme }: { onToggleTheme?: () => void
               }}
             >
               {sg}
-            </button>
+            </motion.button>
           ))}
-        </div>
-      </div>
+        </Stagger>
+      </motion.div>
     </section>
   );
 }

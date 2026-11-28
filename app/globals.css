@@ -221,22 +221,22 @@ a:hover {
 }
 
 .card {
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+  transition: translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
     border-color 0.3s, box-shadow 0.45s, background-color 0.3s;
 }
 
 .card:hover {
-  transform: translateY(-6px);
+  translate: 0 -6px;
   border-color: color-mix(in oklab, var(--acc) 45%, transparent) !important;
   box-shadow: 0 28px 70px -30px color-mix(in oklab, var(--acc) 40%, transparent);
 }
 
 .chip {
-  transition: transform 0.25s, background 0.25s, color 0.25s, border-color 0.25s;
+  transition: translate 0.25s, background 0.25s, color 0.25s, border-color 0.25s;
 }
 
 .chip:hover {
-  transform: translateY(-3px);
+  translate: 0 -3px;
   background: var(--accBg) !important;
   color: var(--acc) !important;
   border-color: color-mix(in oklab, var(--acc) 35%, transparent);
@@ -267,21 +267,21 @@ a:hover {
 }
 
 .btn {
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s,
+  transition: translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s,
     background 0.3s, color 0.3s, border-color 0.3s;
 }
 
 .btn:hover {
-  transform: translateY(-3px);
+  translate: 0 -3px;
   box-shadow: 0 18px 44px -18px color-mix(in oklab, var(--acc) 70%, transparent);
 }
 
 .soc {
-  transition: transform 0.3s, background 0.3s, color 0.3s, border-color 0.3s;
+  transition: translate 0.3s, background 0.3s, color 0.3s, border-color 0.3s;
 }
 
 .soc:hover {
-  transform: translateY(-4px);
+  translate: 0 -4px;
   background: var(--acc);
   color: #04120a !important;
   border-color: var(--acc);
@@ -383,6 +383,7 @@ textarea:focus {
   .soc:hover,
   .logotile:hover {
     transform: none;
+    translate: none;
     box-shadow: none;
   }
 }
@@ -2082,4 +2083,74 @@ textarea:focus {
   .otc-skel {
     animation: none;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   Motion pass — hover details that pair with the Framer Motion reveals.
+--------------------------------------------------------------------------- */
+
+.proj-shot img {
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+
+.proj-card:hover .proj-shot img {
+  transform: scale(1.05);
+}
+
+.proj-arrow {
+  display: inline-block;
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.proj-card:hover .proj-arrow {
+  translate: 4px -4px;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--acc), var(--acc2, var(--acc)));
+  transform-origin: 0 50%;
+}
+
+.nav-pill {
+  position: absolute;
+  inset: -6px -10px;
+  border-radius: 9px;
+  background: var(--accBg);
+  z-index: -1;
+}
+
+.navlink.is-active {
+  color: var(--head) !important;
+}
+
+/* Eight links need more room than the old seven: keep the burger menu until
+   they fit, and tighten the spacing just above that. */
+@media (min-width: 920px) and (max-width: 1099px) {
+  .navlinks {
+    display: none !important;
+  }
+
+  .menubtn {
+    display: grid !important;
+  }
+}
+
+@media (min-width: 1100px) and (max-width: 1260px) {
+  .navlinks {
+    gap: 15px !important;
+    font-size: 12.5px !important;
+  }
+}
+
+.otc-closebar {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useSyncExternalStore } from "react";
+import { MotionConfig } from "framer-motion";
 import { portfolioData } from "@/lib/data";
 import Navigation from "./components/Navigation";
 import Hero from "./components/Hero";
@@ -64,6 +65,7 @@ export default function Home() {
   const themeIcon = theme === "dark" ? "☀️" : "🌙";
 
   return (
+    <MotionConfig reducedMotion="user">
     <div ref={rootRef} style={{ position: "relative", overflowX: "clip" }}>
       <Particles />
       <CustomCursor />
@@ -83,6 +85,7 @@ export default function Home() {
       <Contact />
       <Footer />
     </div>
+    </MotionConfig>
   );
 }
 

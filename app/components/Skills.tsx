@@ -4,21 +4,17 @@ import { portfolioData } from "@/lib/data";
 import { skillIconSrc } from "@/lib/icons";
 import LogoTile from "./LogoTile";
 import GithubPanel from "./GithubPanel";
+import { motion } from "framer-motion";
+import { Item, Reveal, SectionHead, Stagger, pop } from "./motion";
 
 export default function Skills() {
   return (
     <section id="skills" style={{ maxWidth: "1220px", margin: "0 auto", padding: "20px 24px 130px", position: "relative", zIndex: 1 }}>
-      <div className="rv" style={{ marginBottom: "50px" }}>
-        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11.5px", fontWeight: 600, letterSpacing: "0.16em", color: "var(--acc)", textTransform: "uppercase", marginBottom: "16px" }}>
-          04 — Toolbox
-        </div>
-        <h2 style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: "clamp(30px, 4.2vw, 50px)", fontWeight: 800, letterSpacing: "-0.035em", margin: 0, color: "var(--head)" }}>
-          The stack I reach for
-        </h2>
-      </div>
-      <div className="skills-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "18px" }}>
+      <SectionHead eyebrow="04 — Toolbox" title="The stack I reach for" style={{ marginBottom: "50px" }} />
+      <Stagger gap={0.08} className="skills-grid" style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "18px" }}>
         {portfolioData.skillGroups.map((g, i) => (
-          <div key={i} className="rvc card" data-tilt="1" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "26px" }}>
+          <Item key={i} tilt={5}>
+          <div className="card" style={{ background: "var(--panel)", border: "1px solid var(--line)", borderRadius: "20px", padding: "26px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "16px" }}>
               <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "var(--dim)" }}>
                 {g.num}
@@ -31,8 +27,9 @@ export default function Skills() {
               {g.items.map((it, j) => {
                 const iconSrc = skillIconSrc(it);
                 return (
-                  <span
+                  <motion.span
                     key={j}
+                    variants={pop}
                     className="chip"
                     style={{
                       display: "inline-flex",
@@ -48,19 +45,20 @@ export default function Skills() {
                   >
                     {iconSrc && <LogoTile src={iconSrc} alt={it} size={16} bare />}
                     {it}
-                  </span>
+                  </motion.span>
                 );
               })}
             </div>
           </div>
+          </Item>
         ))}
-      </div>
+      </Stagger>
 
       {/* Measured counterpart to the chips above: real language volumes,
           commit cadence and repositories, pulled live from GitHub. */}
-      <div className="rv" style={{ marginTop: "34px" }}>
+      <Reveal style={{ marginTop: "34px" }}>
         <GithubPanel />
-      </div>
+      </Reveal>
     </section>
   );
 }

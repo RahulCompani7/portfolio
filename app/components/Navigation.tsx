@@ -1,13 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useScroll, useSpring, type Variants } from "framer-motion";
 import { portfolioData } from "@/lib/data";
+
+const menuList: Variants = {
+  closed: { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, transition: { duration: 0.25, ease: [0.2, 0.8, 0.2, 1] } },
+  open: {
+    height: "auto",
+    opacity: 1,
+    paddingTop: 10,
+    paddingBottom: 18,
+    transition: { type: "spring", stiffness: 260, damping: 30, staggerChildren: 0.04, delayChildren: 0.06 },
+  },
+};
+
+const menuRow: Variants = {
+  closed: { opacity: 0, x: -14 },
+  open: { opacity: 1, x: 0 },
+};
+
+/** Which section is under the middle of the viewport. */
+function useActiveSection(ids: string[]) {
+  const [active, setActive] = useState<string | null>(null);
+  const key = ids.join(",");
+  useEffect(() => {
+    const els = key
+      .split(",")
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [key]);
+  return active;
+}
 
 export default function Navigation({ themeIcon, toggleTheme }: { themeIcon: string; toggleTheme: () => void; theme: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const active = useActiveSection(portfolioData.menuItems.map((m) => m.href.slice(1)));
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
 
   return (
-    <nav
+    <motion.nav
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.1 }}
       style={{
         position: "fixed",
         top: 0,
@@ -39,33 +83,22 @@ export default function Navigation({ themeIcon, toggleTheme }: { themeIcon: stri
           Rahul Compani
         </a>
 
-        <div className="navlinks" style={{ display: "none", gap: "26px", fontSize: "13.5px", fontWeight: 600, color: "var(--muted)" }}>
-          <a href="#about" className="navlink" style={{ color: "inherit" }}>
-            About
-          </a>
-          <a href="#experience" className="navlink" style={{ color: "inherit" }}>
-            Experience
-          </a>
-          <a href="#projects" className="navlink" style={{ color: "inherit" }}>
-            Work
-          </a>
-          <a href="#skills" className="navlink" style={{ color: "inherit" }}>
-            Skills
-          </a>
-          <a href="#education" className="navlink" style={{ color: "inherit" }}>
-            Education
-          </a>
-          <a href="#terminal" className="navlink" style={{ color: "inherit" }}>
-            Ask me
-          </a>
-          <a href="#contact" className="navlink" style={{ color: "inherit" }}>
-            Contact
-          </a>
+        <div className="navlinks" style={{ display: "none", gap: "22px", fontSize: "13.5px", fontWeight: 600, color: "var(--muted)" }}>
+          {portfolioData.menuItems.map((mi) => {
+            const on = active === mi.href.slice(1);
+            return (
+              <a key={mi.href} href={mi.href} className={`navlink${on ? " is-active" : ""}`} style={{ color: "inherit", position: "relative", whiteSpace: "nowrap" }}>
+                {on && <motion.span layoutId="nav-pill" className="nav-pill" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+                {mi.label}
+              </a>
+            );
+          })}
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "9px" }}>
-          <button
+          <motion.button
             onClick={toggleTheme}
+            whileTap={{ scale: 0.85, rotate: -20 }}
             title="Toggle theme"
             aria-label="Toggle theme"
             style={{
@@ -82,8 +115,19 @@ export default function Navigation({ themeIcon, toggleTheme }: { themeIcon: stri
               placeItems: "center",
             }}
           >
-            {themeIcon}
-          </button>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={themeIcon}
+                initial={{ rotate: -90, scale: 0.4, opacity: 0 }}
+                animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                exit={{ rotate: 90, scale: 0.4, opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                style={{ display: "inline-block" }}
+              >
+                {themeIcon}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
           <a
             href="/Rahul_Compani_Resume.pdf"
             download
@@ -125,10 +169,19 @@ export default function Navigation({ themeIcon, toggleTheme }: { themeIcon: stri
         </div>
       </div>
 
+      <AnimatePresence initial={false}>
       {menuOpen && (
-        <div style={{ display: "flex", borderTop: "1px solid var(--line)", padding: "10px 18px 18px", flexDirection: "column", background: "color-mix(in oklab, var(--bg) 96%, transparent)" }}>
+        <motion.div
+          key="menu"
+          variants={menuList}
+          initial="closed"
+          animate="open"
+          exit="closed"
+          style={{ display: "flex", overflow: "hidden", borderTop: "1px solid var(--line)", padding: "0 18px", flexDirection: "column", background: "color-mix(in oklab, var(--bg) 96%, transparent)" }}
+        >
           {portfolioData.menuItems.map((mi) => (
-            <a
+            <motion.a
+              variants={menuRow}
               key={mi.label}
               href={mi.href}
               onClick={() => setMenuOpen(false)}
@@ -147,10 +200,12 @@ export default function Navigation({ themeIcon, toggleTheme }: { themeIcon: stri
               <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "11px", color: "var(--dim)" }}>
                 {mi.num}
               </span>
-            </a>
+            </motion.a>
           ))}
-        </div>
+        </motion.div>
       )}
-    </nav>
+      </AnimatePresence>
+      <motion.div className="scroll-progress" style={{ scaleX: progress }} />
+    </motion.nav>
   );
 }

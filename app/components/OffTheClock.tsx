@@ -7,6 +7,7 @@ import type { SpotifyFeed, SpotifyTrack } from "@/lib/spotify";
 import BrandLogo from "./BrandLogo";
 import Music from "./Music";
 import Photography from "./Photography";
+import { SectionHead } from "./motion";
 
 /**
  * Off the clock — photography and music as a bento of two cards.
@@ -267,6 +268,16 @@ export default function OffTheClock() {
   const toggle = (panel: Panel) => {
     const next = open === panel ? null : panel;
     setOpen(next);
+    // Collapsing from the bottom of a long gallery: bring the section back
+    // into view rather than leaving the reader stranded further down.
+    if (!next) {
+      const top = document.getElementById("offclock")?.getBoundingClientRect().top ?? 0;
+      if (top < 0) {
+        setTimeout(() => {
+          document.getElementById("offclock")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      }
+    }
     // Bring the opened card's top into view once it starts growing.
     if (next) {
       setTimeout(() => {
@@ -333,6 +344,11 @@ export default function OffTheClock() {
                           </div>
                           {panel === "photos" && photos ? <Photography feed={photos} /> : null}
                           {panel === "music" && music ? <Music feed={music} /> : null}
+                          <div className="otc-closebar">
+                            <button className="otc-close" onClick={() => toggle(panel)} aria-expanded="true">
+                              Collapse ↑
+                            </button>
+                          </div>
                         </motion.div>
                       ) : (
                         <motion.button
@@ -370,12 +386,10 @@ export default function OffTheClock() {
 
 function SectionHeader() {
   return (
-    <div className="rv" style={{ marginBottom: "34px" }}>
-      <div className="otc-eyebrow">06 — Off the clock</div>
-      <h2 className="otc-h2">When I&apos;m not shipping</h2>
+    <SectionHead eyebrow="06 — Off the clock" title="When I'm not shipping" style={{ marginBottom: "34px" }} titleStyle={{ margin: "0 0 18px" }}>
       <p className="otc-lede">
         A camera and a queue of songs. Both update on their own — open either one.
       </p>
-    </div>
+    </SectionHead>
   );
 }
